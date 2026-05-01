@@ -1,0 +1,68 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+  <div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">Admin</p>
+        <h2 class="text-xl font-bold text-slate-900">{{ isEditMode ? 'Modifier l’utilisateur' : 'Créer un utilisateur' }}</h2>
+      </div>
+      <button type="button" (click)="close.emit()" class="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+        ✕
+      </button>
+    </div>
+
+    <div *ngIf="errorMessage" class="mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5 px-6 py-6">
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="md:col-span-2">
+          <label for="username" class="mb-2 block text-sm font-semibold text-slate-700">Nom d’utilisateur</label>
+          <input id="username" type="text" [formControl]="form.get('username')" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+          <p *ngIf="form.get('username')?.touched && form.get('username')?.errors" class="mt-1 text-sm text-red-600">
+            Le nom d’utilisateur doit contenir au moins 3 caractères.
+          </p>
+        </div>
+
+        <div>
+          <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Adresse e-mail</label>
+          <input id="email" type="email" [formControl]="form.get('email')" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+        </div>
+
+        <div>
+          <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">Mot de passe</label>
+          <input id="password" type="password" [formControl]="form.get('password')" placeholder="{{ isEditMode ? 'Laissez vide pour conserver le mot de passe actuel' : 'Saisissez le mot de passe' }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="address" class="mb-2 block text-sm font-semibold text-slate-700">Adresse</label>
+          <textarea id="address" rows="3" [formControl]="form.get('address')" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"></textarea>
+        </div>
+      </div>
+
+      <div>
+          <p class="mb-3 text-sm font-semibold text-slate-700">Rôles</p>
+        <div class="flex flex-wrap gap-3">
+          <label *ngFor="let role of availableRoles" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-700">
+            <input type="checkbox" [checked]="(form.get('roles')?.value || []).includes(role)" (change)="toggleRole(role)" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>{{ role }}</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <input type="checkbox" [formControl]="form.get('active')" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+        <span class="text-sm font-semibold text-slate-700">Compte actif</span>
+      </label>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+        <button type="button" (click)="close.emit()" class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+          Annuler
+        </button>
+        <button type="submit" [disabled]="isLoading" class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70">
+          {{ isLoading ? 'Enregistrement...' : (isEditMode ? 'Mettre à jour l’utilisateur' : 'Créer l’utilisateur') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

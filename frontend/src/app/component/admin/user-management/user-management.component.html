@@ -1,0 +1,88 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 md:flex-row md:items-center md:justify-between">
+	<div>
+	<p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Administration</p>
+	  <h1 class="text-2xl font-bold text-slate-900">Gestion des utilisateurs</h1>
+	  <p class="mt-1 text-sm text-slate-500">Créez des utilisateurs, désactivez des comptes et gérez les rôles depuis un seul endroit.</p>
+	</div>
+
+	  <button type="button" (click)="openCreateForm()" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+	  	+ Nouvel utilisateur
+	</button>
+  </div>
+
+  <div *ngIf="errorMessage" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+	{{ errorMessage }}
+  </div>
+
+  <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+	<div class="border-b border-slate-200 px-6 py-4">
+	  <div class="flex items-center justify-between gap-4">
+		<div>
+					  <h2 class="text-lg font-semibold text-slate-900">Utilisateurs</h2>
+					  <p class="text-sm text-slate-500">Affichage de {{ totalElements }} utilisateurs</p>
+		</div>
+		<label class="inline-flex items-center gap-2 text-sm text-slate-600">
+		  <input type="checkbox" [(ngModel)]="includeInactive" (change)="pageIndex = 0; loadUsers()" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+		  Inclure les utilisateurs inactifs
+		</label>
+	  </div>
+	</div>
+
+	<div *ngIf="isLoading" class="px-6 py-10 text-center text-slate-500">Chargement des utilisateurs...</div>
+
+	<div *ngIf="!isLoading && users.length === 0" class="px-6 py-10 text-center text-slate-500">Aucun utilisateur trouvé.</div>
+
+	<div *ngIf="!isLoading && users.length > 0" class="overflow-x-auto">
+	  <table class="min-w-full divide-y divide-slate-200">
+		<thead class="bg-slate-50">
+		  <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+			<th class="px-6 py-3">Utilisateur</th>
+			<th class="px-6 py-3">Email</th>
+			<th class="px-6 py-3">Roles</th>
+			<th class="px-6 py-3">Statut</th>
+			<th class="px-6 py-3 text-right">Actions</th>
+		  </tr>
+		</thead>
+		<tbody class="divide-y divide-slate-200 bg-white">
+		  <tr *ngFor="let user of users; trackBy: trackByUserId" class="hover:bg-slate-50">
+			<td class="px-6 py-4">
+			  <div class="font-semibold text-slate-900">{{ user.username }}</div>
+			  <div class="text-sm text-slate-500">ID #{{ user.userId }}</div>
+			</td>
+			<td class="px-6 py-4 text-sm text-slate-700">{{ user.email }}</td>
+			<td class="px-6 py-4 text-sm text-slate-700">{{ user.roles.join(', ') }}</td>
+			<td class="px-6 py-4">
+			  <span [ngClass]="user.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="inline-flex rounded-full px-3 py-1 text-xs font-semibold">
+				{{ user.active ? 'Actif' : 'Inactif' }}
+			  </span>
+			</td>
+			<td class="px-6 py-4 text-right">
+			  <div class="inline-flex items-center gap-2">
+				<button type="button" (click)="openEditForm(user)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Modifier</button>
+				<button *ngIf="user.active" type="button" (click)="deactivateUser(user)" class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-600">Désactiver</button>
+				<button *ngIf="!user.active" type="button" (click)="reactivateUser(user)" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Réactiver</button>
+			  </div>
+			</td>
+		  </tr>
+		</tbody>
+	  </table>
+	</div>
+
+	<div class="flex items-center justify-between border-t border-slate-200 px-6 py-4">
+	  <p class="text-sm text-slate-500">Page {{ pageIndex + 1 }} sur {{ totalPages || 1 }}</p>
+	  <div class="flex items-center gap-2">
+		<button type="button" (click)="prevPage()" [disabled]="pageIndex === 0" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">Précédent</button>
+		<button type="button" (click)="nextPage()" [disabled]="pageIndex >= totalPages - 1" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">Suivant</button>
+	  </div>
+	</div>
+  </div>
+
+  <app-user-form-dialog
+	*ngIf="showForm"
+	[user]="selectedUser"
+	(close)="closeForm()"
+	(userSaved)="onUserSaved()">
+  </app-user-form-dialog>
+</div>
+

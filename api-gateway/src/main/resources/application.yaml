@@ -1,0 +1,102 @@
+# Configuration commune du gateway
+spring:
+  profiles:
+    default: dev
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: restaurant-service
+          uri: lb://restaurant-service
+          predicates:
+            - Path=/api/v1/restaurants/**, /api/v1/menu-items/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: restaurantCircuitBreaker
+                fallbackUri: forward:/fallback/restaurant
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/v1/orders/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: orderCircuitBreaker
+                fallbackUri: forward:/fallback/order
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/users/**, /api/v1/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: userCircuitBreaker
+                fallbackUri: forward:/fallback/user
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s
+        timeoutDuration: 5s
+        failureRateThreshold: 50
+    instances:
+      restaurantCircuitBreaker:
+        baseConfig: default
+      orderCircuitBreaker:
+        baseConfig: default
+      userCircuitBreaker:
+        baseConfig: default
+
+server:
+  port: 9000
+
+# Parametrage Eureka commun
+eureka:
+  instance:
+    preferIpAddress: true
+
+# Exposition des endpoints de supervision
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+---
+# Parametrage du profil dev
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+
+---
+# Parametrage du profil docker
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka-service:8761/eureka/
