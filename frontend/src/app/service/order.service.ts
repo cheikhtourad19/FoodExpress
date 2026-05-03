@@ -32,6 +32,10 @@ export class OrderService {
     return this.http.get<Page<Order>>(this.orderUrl, { params });
   }
 
+  getOrdersByUserId(userId: number): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.orderUrl}/user/${userId}`);
+  }
+
   updateOrderStatus(
     orderId: number,
     request: OrderStatusUpdateRequest,

@@ -75,4 +75,12 @@ public class MenuItemController {
         return ResponseEntity.ok(price);
     }
 
+    @GetMapping
+    public ResponseEntity<List<MenuItemDTO>> getMenuItemsByIds(
+            @RequestParam(name = "ids") List<Integer> ids
+    ) {
+        List<MenuItemDTO> menuItems = menuItemService.getMenuItemsByIds(ids);
+        return ResponseEntity.ok(menuItems);
+    }
+
 }

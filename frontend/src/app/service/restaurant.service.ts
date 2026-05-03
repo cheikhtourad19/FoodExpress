@@ -32,6 +32,17 @@ export class RestaurantService {
     );
   }
 
+  getMenuItemsByIds(ids: number[]): Observable<MenuItem[]> {
+    let params = new HttpParams();
+    ids.forEach((id) => {
+      params = params.append('ids', id.toString());
+    });
+
+    return this.http.get<MenuItem[]>(this.menuUrl, { params }).pipe(
+      map(items => items.map(item => this.normalizeMenuItem(item)))
+    );
+  }
+
   createRestaurant(restaurant: Omit<Restaurant, 'restaurantId'>): Observable<Restaurant> {
     return this.http.post<Restaurant>(this.restaurantUrl, restaurant);
   }

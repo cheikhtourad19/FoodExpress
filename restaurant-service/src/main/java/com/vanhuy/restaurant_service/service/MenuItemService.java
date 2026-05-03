@@ -69,6 +69,13 @@ public class MenuItemService {
         return menuItem.getPrice();
     }
 
+    public List<MenuItemDTO> getMenuItemsByIds(List<Integer> itemIds) {
+        return menuItemRepository.findAllByItemIdIn(itemIds)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
     private MenuItemDTO toDTO(MenuItem menuItem) {
         String imageUrl = Optional.ofNullable(menuItem.getImageUrl())
                 .map(fileName -> baseUrl + "/api/v1/menu-items/images/" + fileName)

@@ -10,4 +10,5 @@ import java.util.List;
 
 public interface MenuItemRepository extends JpaRepository<MenuItem , Integer> {
     List<MenuItem> findByRestaurant(Restaurant restaurant);
+    List<MenuItem> findAllByItemIdIn(List<Integer> itemIds);
 }

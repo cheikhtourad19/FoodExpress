@@ -26,6 +26,7 @@
                     </a>
 
                     <ng-container *ngIf="isLoggedIn; else loggedOutTemplate">
+                        <a routerLink="/my-orders" class="hover:text-blue-300">Mes commandes</a>
                         <a routerLink="/profile"><span  class="text-gray-800 font-bold">Bonjour, {{ currentUser }}</span></a>
                         <button (click)="logout()" class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600">
                             Déconnexion

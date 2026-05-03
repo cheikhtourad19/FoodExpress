@@ -31,7 +31,9 @@ public class SecurityConfig {
                                 // Public GET routes
                                 "/api/v1/menu-items/restaurant/**",
                                 "/api/v1/menu-items/images/**",
-                                "/api/v1/menu-items/{menuItemId}"
+                                "/api/v1/menu-items/{menuItemId}",
+                                "/api/v1/restaurants/images/",
+                                "/api/v1/restaurants"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

@@ -13,6 +13,7 @@ import { ForgotPasswordComponent } from './component/forgot-password/forgot-pass
 import { ResetPasswordComponent } from './component/reset-password/reset-password.component';
 import { UnauthorizedComponent } from './component/unauthorized/unauthorized.component';
 import { DashboardComponent } from './component/admin/dashboard/dashboard.component';
+import { UserOrdersComponent } from './component/user-orders/user-orders.component';
 
 const routes: Routes = [
   { path: '', component: ListRestaurantComponent },
@@ -23,6 +24,7 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile', component: ProfileComponent  ,canActivate: [AuthGuard]},
+  { path: 'my-orders', component: UserOrdersComponent, canActivate: [AuthGuard] },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'unauthorized', component:  UnauthorizedComponent},

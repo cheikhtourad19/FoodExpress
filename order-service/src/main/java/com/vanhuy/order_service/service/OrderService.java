@@ -92,6 +92,13 @@ public class OrderService {
                 .map(this::orderToOrderResponse);
     }
 
+    public List<OrderResponse> getOrdersByUserId(Integer userId) {
+        return orderRepository.findByUserIdOrderByOrderDateDesc(userId)
+                .stream()
+                .map(this::orderToOrderResponse)
+                .toList();
+    }
+
     public OrderResponse getOrderById(Integer orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
